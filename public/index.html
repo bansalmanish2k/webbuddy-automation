@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebBuddy 2.0 - Core Interface</title>
+    <style>
+        :root {
+            --bg-color: #050b14;
+            --panel-bg: rgba(10, 17, 30, 0.7);
+            --primary: #00f0ff;
+            --primary-dim: rgba(0, 240, 255, 0.2);
+            --text-main: #e0fbfc;
+            --text-muted: #738a94;
+            --success: #39ff14;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 0%, var(--primary-dim) 0%, transparent 50%),
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .header {
+            position: absolute;
+            top: 40px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin: 0;
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary-dim);
+            font-weight: 300;
+        }
+
+        /* The AI Core (Button) */
+        .core-container {
+            position: relative;
+            margin: 60px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ai-core {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--primary) 20%, #005a75 70%, #001f2e 100%);
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 30px var(--primary-dim), inset 0 0 20px rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .ai-core:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(0, 240, 255, 0.4), inset 0 0 30px rgba(255,255,255,0.6);
+        }
+
+        /* Pulsing Animation for Listening State */
+        .ai-core.listening {
+            animation: pulse-core 1.5s infinite alternate;
+        }
+
+        @keyframes pulse-core {
+            0% { transform: scale(1); box-shadow: 0 0 30px var(--primary-dim); }
+            100% { transform: scale(1.1); box-shadow: 0 0 80px var(--primary), inset 0 0 40px #fff; filter: brightness(1.3); }
+        }
+
+        /* Outer Rings */
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid var(--primary-dim);
+            pointer-events: none;
+        }
+        
+        .ring-1 { width: 200px; height: 200px; border-top: 1px solid var(--primary); animation: spin 8s linear infinite; }
+        .ring-2 { width: 250px; height: 250px; border-bottom: 1px solid var(--primary); animation: spin-reverse 12s linear infinite; }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spin-reverse { 100% { transform: rotate(-360deg); } }
+
+        /* Terminal Output Box */
+        .terminal {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            border-radius: 12px;
+            width: 80%;
+            max-width: 600px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: left;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #status-text {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .log-entry {
+            margin-bottom: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            line-height: 1.5;
+        }
+
+        .user-tag { color: var(--text-muted); }
+        .jarvis-tag { color: var(--success); }
+        
+        #user-speech { font-size: 1.1rem; }
+        #assistant-response { font-size: 1.1rem; color: var(--primary); margin-top: 5px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>WebBuddy 2.0</h1>
+    </div>
+
+    <div class="core-container">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div id="jarvis" class="ai-core" title="Click to Initialize Audio Uplink"></div>
+    </div>
+
+    <div class="terminal">
+        <div class="status-bar">
+            <span>System Status</span>
+            <span id="status-text">Standby</span>
+        </div>
+        
+        <div class="log-entry">
+            <span class="user-tag">User ></span> 
+            <div id="user-speech">Awaiting vocal input...</div>
+        </div>
+        
+        <div class="log-entry">
+            <span class="jarvis-tag">Jarvis ></span>
+            <div id="assistant-response">Systems online. Ready for directives.</div>
+        </div>
+    </div>
+
+    <script>
+        const jarvisCore = document.getElementById('jarvis');
+        const statusText = document.getElementById('status-text');
+        const userSpeechText = document.getElementById('user-speech');
+        const responseText = document.getElementById('assistant-response');
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            userSpeechText.innerText = "[ERROR] Speech Recognition API not supported. Use Chrome.";
+            statusText.innerText = "Offline";
+            statusText.style.color = "red";
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            // Click the Orb to start
+            jarvisCore.addEventListener('click', () => {
+                try {
+                    recognition.start();
+                } catch(e) {
+                    console.log("Audio link already established.");
+                }
+            });
+
+            // UI Changes on state changes
+            recognition.onstart = () => {
+                statusText.innerText = "Listening...";
+                statusText.style.color = "#39ff14";
+                jarvisCore.classList.add('listening'); // Triggers the pulse animation
+                userSpeechText.innerText = "...";
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech Recognition Error:", event.error);
+                statusText.innerText = "Audio Fault";
+                statusText.style.color = "red";
+                jarvisCore.classList.remove('listening');
+            };
+
+            recognition.onend = () => {
+                statusText.innerText = "Standby";
+                statusText.style.color = "#00f0ff";
+                jarvisCore.classList.remove('listening'); // Stops the pulse animation
+            };
+
+            recognition.onresult = (event) => {
+                const currentResultIndex = event.resultIndex;
+                const transcript = event.results[currentResultIndex][0].transcript.trim().toLowerCase();
+                
+                userSpeechText.innerText = `"${transcript}"`;
+                parseCommand(transcript);
+            };
+        }
+
+        // Voice Command Routing Logic
+        function parseCommand(text) {
+            if (text.startsWith('play ')) {
+                const songName = text.replace('play ', '').trim();
+                responseText.innerText = `Executing background tab launch for [${songName}] on YouTube...`;
+                sendAction('/play', { platform: 'youtube', song: songName });
+                return;
+            }
+
+            if (text.startsWith('open ')) {
+                const siteName = text.replace('open ', '').trim();
+                responseText.innerText = `Launching external portal for [${siteName}]...`;
+                sendAction('/comment', { name: siteName });
+                return;
+            }
+
+            if (text.startsWith('message to ')) {
+                const targetUser = text.replace('message to ', '').trim();
+                responseText.innerText = `Establishing comms link via WhatsApp to: [${targetUser}]...`;
+                sendAction('/sendto', { username: targetUser });
+                return;
+            }
+
+            if (text.startsWith('send text ')) {
+                const messageBody = text.replace('send text ', '').trim();
+                responseText.innerText = `Transmitting data packet: [${messageBody}]`;
+                sendAction('/send', { msg: messageBody });
+                return;
+            }
+
+            responseText.innerText = "Directive unrecognized. Please repeat.";
+        }
+
+        // Backend communication
+        async function sendAction(endpoint, payload) {
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                console.log("Server response acknowledgment:", data);
+            } catch (error) {
+                console.error("Failed to transmit action to backend server:", error);
+                responseText.innerText = "[ERROR] Backend uplink failed.";
+            }
+        }
+    </script>
+</body>
+</html>
